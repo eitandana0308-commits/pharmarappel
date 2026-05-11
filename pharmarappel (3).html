@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PharmaRappel</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script>emailjs.init("fy0YEQ8u27lGFIUiX");</script>
+  <style>
+    :root {
+      --teal: #1D9E75;
+      --teal-dark: #0F6E56;
+      --teal-light: #E1F5EE;
+      --amber: #BA7517;
+      --amber-light: #FAEEDA;
+      --red: #A32D2D;
+      --red-light: #FCEBEB;
+      --blue: #185FA5;
+      --blue-light: #E6F1FB;
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --text: #1a1a1a;
+      --text-muted: #6b7280;
+      --radius: 10px;
+      --radius-lg: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* TOPBAR */
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 1.5rem; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo-icon { width: 36px; height: 36px; border-radius: var(--radius); background: var(--teal); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; }
+    .logo-name { font-size: 17px; font-weight: 600; }
+    .logo-sub { font-size: 11px; color: var(--text-muted); }
+    .btn-new { background: var(--teal); color: #fff; border: none; border-radius: var(--radius); padding: 8px 14px; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: .15s; }
+    .btn-new:hover { background: var(--teal-dark); }
+
+    /* MAIN */
+    .main { max-width: 860px; margin: 0 auto; padding: 1.5rem 1rem; }
+
+    /* STATS */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; }
+    .stat-label { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; margin-bottom: 6px; }
+    .stat-value { font-size: 26px; font-weight: 600; }
+    .teal { color: var(--teal); } .amber { color: var(--amber); } .blue { color: var(--blue); } .red { color: var(--red); }
+
+    /* SECTION */
+    .section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 1.25rem; overflow: hidden; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; padding: .875rem 1.25rem; border-bottom: 1px solid var(--border); }
+    .section-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 7px; }
+    .btn-add { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 12px; font-size: 12px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: .15s; }
+    .btn-add:hover { background: var(--border); }
+
+    /* ROWS */
+    .patient-row, .reminder-row { display: flex; align-items: center; padding: .875rem 1.25rem; border-bottom: 1px solid var(--border); gap: 12px; transition: .1s; }
+    .patient-row:last-child, .reminder-row:last-child { border-bottom: none; }
+    .patient-row:hover, .reminder-row:hover { background: var(--bg); }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--teal-light); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--teal-dark); flex-shrink: 0; }
+    .row-info { flex: 1; min-width: 0; }
+    .row-name { font-size: 13px; font-weight: 600; }
+    .row-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .row-actions { display: flex; align-items: center; gap: 4px; }
+    .action-btn { background: none; border: none; cursor: pointer; color: var(--text-muted); padding: 5px; border-radius: 6px; transition: .15s; font-size: 16px; line-height: 1; }
+    .action-btn:hover { color: var(--text); background: var(--bg); }
+    .action-btn.danger:hover { color: var(--red); }
+
+    /* BADGES */
+    .badge { font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 600; white-space: nowrap; }
+    .badge-pending { background: var(--amber-light); color: var(--amber); }
+    .badge-sent { background: var(--teal-light); color: var(--teal-dark); }
+    .badge-urgent { background: var(--red-light); color: var(--red); }
+
+    /* CHANNELS */
+    .ch-tag { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; color: var(--text-muted); }
+
+    /* EMPTY */
+    .empty { padding: 2.5rem; text-align: center; color: var(--text-muted); font-size: 13px; }
+
+    /* LOADING */
+    .loading { padding: 1.5rem; text-align: center; color: var(--text-muted); font-size: 13px; }
+
+    /* MODAL */
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 100; align-items: center; justify-content: center; padding: 1rem; }
+    .overlay.open { display: flex; }
+    .modal { background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 1.5rem; width: 360px; max-width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,.15); }
+    .modal-title { font-size: 16px; font-weight: 600; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 8px; }
+    .field { margin-bottom: 1rem; }
+    .field label { font-size: 12px; font-weight: 500; color: var(--text-muted); display: block; margin-bottom: 5px; }
+    .field input, .field select { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; background: var(--surface); color: var(--text); transition: .15s; outline: none; }
+    .field input:focus, .field select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(29,158,117,.1); }
+    .channels { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ch-btn { font-size: 12px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 20px; cursor: pointer; background: var(--bg); font-weight: 500; transition: .15s; display: flex; align-items: center; gap: 4px; }
+    .ch-btn.active { background: var(--teal-light); border-color: var(--teal); color: var(--teal-dark); }
+    .modal-actions { display: flex; gap: 8px; margin-top: 1.5rem; }
+    .btn-primary { flex: 1; background: var(--teal); color: #fff; border: none; border-radius: var(--radius); padding: 10px; font-size: 13px; font-weight: 600; cursor: pointer; transition: .15s; }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-cancel { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; font-size: 13px; font-weight: 600; cursor: pointer; transition: .15s; }
+    .btn-cancel:hover { background: var(--border); }
+    .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: #1a1a1a; color: #fff; padding: 10px 16px; border-radius: var(--radius); font-size: 13px; font-weight: 500; z-index: 200; opacity: 0; transform: translateY(10px); transition: .25s; pointer-events: none; display: flex; align-items: center; gap: 7px; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* FIREBASE NOTICE */
+    .notice { background: var(--blue-light); border: 1px solid #B5D4F4; border-radius: var(--radius); padding: .875rem 1rem; margin-bottom: 1.25rem; font-size: 13px; color: var(--blue); display: flex; align-items: flex-start; gap: 8px; }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 0 1rem; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon"><i class="ti ti-pill"></i></div>
+    <div>
+      <div class="logo-name">PharmaRappel</div>
+      <div class="logo-sub">Rappels automatiques patients</div>
+    </div>
+  </div>
+  <button class="btn-new" onclick="openModal('reminder')">
+    <i class="ti ti-plus"></i> Nouveau rappel
+  </button>
+</div>
+
+<div class="main">
+
+  <div class="notice" id="firebase-notice">
+    <i class="ti ti-info-circle" style="font-size:18px;flex-shrink:0;margin-top:1px"></i>
+    <div>
+      <strong>Configuration Firebase requise.</strong>
+      Ouvre ce fichier dans un éditeur de texte et remplace la section
+      <code>firebaseConfig</code> en bas du fichier par tes propres clés Firebase.
+      <a href="https://console.firebase.google.com" target="_blank" style="color:var(--blue)">Obtenir mes clés →</a>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label"><i class="ti ti-users"></i> Patients</div>
+      <div class="stat-value teal" id="stat-patients">–</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label"><i class="ti ti-bell"></i> Rappels actifs</div>
+      <div class="stat-value amber" id="stat-active">–</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label"><i class="ti ti-send"></i> Envoyés</div>
+      <div class="stat-value blue" id="stat-sent">–</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label"><i class="ti ti-alert-triangle"></i> Urgents</div>
+      <div class="stat-value red" id="stat-urgent">–</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title"><i class="ti ti-users"></i> Patients enregistrés</span>
+      <button class="btn-add" onclick="openModal('patient')"><i class="ti ti-plus"></i> Ajouter un patient</button>
+    </div>
+    <div id="patients-list"><div class="loading"><i class="ti ti-loader"></i> Chargement…</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title"><i class="ti ti-calendar"></i> Rappels programmés</span>
+      <button class="btn-add" onclick="openModal('reminder')"><i class="ti ti-plus"></i> Programmer</button>
+    </div>
+    <div id="reminders-list"><div class="loading"><i class="ti ti-loader"></i> Chargement…</div></div>
+  </div>
+
+</div>
+
+<!-- MODAL PATIENT -->
+<div class="overlay" id="modal-patient">
+  <div class="modal">
+    <div class="modal-title"><i class="ti ti-user-plus"></i> Ajouter un patient</div>
+    <div class="field"><label>Nom complet *</label><input id="p-name" type="text" placeholder="Jean Dupont"></div>
+    <div class="field"><label>Téléphone</label><input id="p-phone" type="tel" placeholder="+33 6 00 00 00 00"></div>
+    <div class="field"><label>Email</label><input id="p-email" type="email" placeholder="jean@email.com"></div>
+    <div class="field"><label>Traitement en cours</label><input id="p-treatment" type="text" placeholder="Metformine 500mg"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('patient')">Annuler</button>
+      <button class="btn-primary" id="btn-save-patient" onclick="savePatient()"><i class="ti ti-check"></i> Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REMINDER -->
+<div class="overlay" id="modal-reminder">
+  <div class="modal">
+    <div class="modal-title"><i class="ti ti-bell-plus"></i> Programmer un rappel</div>
+    <div class="field"><label>Patient *</label><select id="r-patient"><option value="">— Sélectionner —</option></select></div>
+    <div class="field"><label>Type de rappel *</label>
+      <select id="r-type">
+        <option>Renouvellement ordonnance</option>
+        <option>Fin de traitement</option>
+        <option>Commande disponible</option>
+        <option>Prise de médicament</option>
+        <option>Vaccination</option>
+        <option>Suivi tensionnel</option>
+      </select>
+    </div>
+    <div class="field"><label>Date d'envoi *</label><input id="r-date" type="date"></div>
+    <div class="field"><label>Canaux d'envoi</label>
+      <div class="channels">
+        <button class="ch-btn active" data-ch="sms" onclick="toggleCh(this)"><i class="ti ti-message"></i> SMS</button>
+        <button class="ch-btn active" data-ch="email" onclick="toggleCh(this)"><i class="ti ti-mail"></i> Email</button>
+        <button class="ch-btn" data-ch="whatsapp" onclick="toggleCh(this)"><i class="ti ti-brand-whatsapp"></i> WhatsApp</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('reminder')">Annuler</button>
+      <button class="btn-primary" id="btn-save-reminder" onclick="saveReminder()"><i class="ti ti-check"></i> Programmer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- =====================================================
+     🔥 FIREBASE — REMPLACE ICI PAR TA CONFIGURATION
+     =====================================================
+     1. Va sur https://console.firebase.google.com
+     2. Ton projet > Paramètres > Tes applications > Config
+     3. Copie-colle ton firebaseConfig ici
+     ===================================================== -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+  import {
+    getFirestore, collection, addDoc, getDocs,
+    deleteDoc, doc, updateDoc, onSnapshot, query, orderBy
+  } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCmf2_9qY7dGdesg3Vi2AXEDUUf-kRU3Rg",
+    authDomain: "pharmarappel.firebaseapp.com",
+    projectId: "pharmarappel",
+    storageBucket: "pharmarappel.firebasestorage.app",
+    messagingSenderId: "635150310514",
+    appId: "1:635150310514:web:6788c71f33251b06b236eb"
+  };
+
+  let app, db;
+  try {
+    app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    document.getElementById('firebase-notice').style.display = 'none';
+    initListeners();
+  } catch(e) {
+    console.error("Firebase non configuré:", e);
+    renderOfflineDemo();
+  }
+
+  // ─── HELPERS ───────────────────────────────────────────
+  function initials(n) { return n.split(' ').map(p => p[0]).join('').toUpperCase().slice(0,2); }
+
+  function statusBadge(s) {
+    const map = {
+      urgent: `<span class="badge badge-urgent"><i class="ti ti-alert-circle" style="font-size:10px"></i> Urgent</span>`,
+      sent:   `<span class="badge badge-sent"><i class="ti ti-check" style="font-size:10px"></i> Envoyé</span>`,
+      pending:`<span class="badge badge-pending"><i class="ti ti-clock" style="font-size:10px"></i> Programmé</span>`
+    };
+    return map[s] || map.pending;
+  }
+
+  function formatDate(d) {
+    return new Date(d + 'T00:00:00').toLocaleDateString('fr-FR', {day:'numeric', month:'short', year:'numeric'});
+  }
+
+  const chIcons = { sms: 'ti-message', email: 'ti-mail', whatsapp: 'ti-brand-whatsapp' };
+
+  function showToast(msg, ok = true) {
+    const t = document.getElementById('toast');
+    t.innerHTML = `<i class="ti ${ok ? 'ti-check' : 'ti-x'}"></i> ${msg}`;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ─── FIREBASE LISTENERS ────────────────────────────────
+  let patients = [], reminders = [];
+
+  function initListeners() {
+    onSnapshot(collection(db, 'patients'), snap => {
+      patients = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderPatients();
+      updateStats();
+      populatePatientSelect();
+    });
+    onSnapshot(collection(db, 'reminders'), snap => {
+      reminders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderReminders();
+      updateStats();
+    });
+  }
+
+  // ─── RENDER ────────────────────────────────────────────
+  function renderPatients() {
+    const el = document.getElementById('patients-list');
+    if (!patients.length) { el.innerHTML = '<div class="empty">Aucun patient enregistré. Cliquez sur "Ajouter un patient".</div>'; return; }
+    el.innerHTML = patients.map(p => `
+      <div class="patient-row">
+        <div class="avatar">${initials(p.name)}</div>
+        <div class="row-info">
+          <div class="row-name">${p.name}</div>
+          <div class="row-meta">
+            ${p.phone ? `<i class="ti ti-phone" style="font-size:11px"></i> ${p.phone}` : ''}
+            ${p.phone && p.email ? ' &nbsp;·&nbsp; ' : ''}
+            ${p.email ? `<i class="ti ti-mail" style="font-size:11px"></i> ${p.email}` : ''}
+            ${p.treatment ? ` &nbsp;·&nbsp; <i class="ti ti-pill" style="font-size:11px"></i> ${p.treatment}` : ''}
+          </div>
+        </div>
+        <div class="row-actions">
+          <button class="action-btn danger" onclick="window.deletePatient('${p.id}')" title="Supprimer le patient"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>`).join('');
+  }
+
+  function renderReminders() {
+    const el = document.getElementById('reminders-list');
+    if (!reminders.length) { el.innerHTML = '<div class="empty">Aucun rappel programmé.</div>'; return; }
+    const today = new Date().toISOString().split('T')[0];
+    const sorted = [...reminders].sort((a,b) => a.date.localeCompare(b.date));
+    el.innerHTML = sorted.map(r => {
+      const p = patients.find(x => x.id === r.patientId);
+      if (!p) return '';
+      const auto = r.status !== 'sent' && r.date <= today ? 'urgent' : r.status;
+      const chs = (r.channels || []).map(c => `<i class="ti ${chIcons[c]}" style="font-size:12px" title="${c}"></i>`).join(' ');
+      return `<div class="reminder-row">
+        <div class="avatar">${initials(p.name)}</div>
+        <div class="row-info">
+          <div class="row-name">${r.type}</div>
+          <div class="row-meta">
+            <i class="ti ti-user" style="font-size:11px"></i> ${p.name}
+            &nbsp;·&nbsp; <i class="ti ti-calendar" style="font-size:11px"></i> ${formatDate(r.date)}
+          </div>
+          <div class="row-meta" style="margin-top:3px">${chs} ${(r.channels||[]).join(', ')}</div>
+        </div>
+        ${statusBadge(auto)}
+        <div class="row-actions">
+          ${auto !== 'sent' ? `<button class="action-btn" onclick="window.markSent('${r.id}')" title="Marquer comme envoyé"><i class="ti ti-send"></i></button>` : ''}
+          <button class="action-btn danger" onclick="window.deleteReminder('${r.id}')" title="Supprimer"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function updateStats() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('stat-patients').textContent = patients.length;
+    document.getElementById('stat-sent').textContent = reminders.filter(r => r.status === 'sent').length;
+    const active = reminders.filter(r => r.status !== 'sent');
+    document.getElementById('stat-active').textContent = active.length;
+    document.getElementById('stat-urgent').textContent = active.filter(r => r.date <= today).length;
+  }
+
+  function populatePatientSelect() {
+    const sel = document.getElementById('r-patient');
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">— Sélectionner un patient —</option>' +
+      patients.map(p => `<option value="${p.id}" ${p.id===cur?'selected':''}>${p.name}</option>`).join('');
+  }
+
+  // ─── SAVE PATIENT ──────────────────────────────────────
+  window.savePatient = async () => {
+    const name = document.getElementById('p-name').value.trim();
+    if (!name) { showToast('Le nom est obligatoire', false); return; }
+    const btn = document.getElementById('btn-save-patient');
+    btn.disabled = true;
+    try {
+      await addDoc(collection(db, 'patients'), {
+        name,
+        phone: document.getElementById('p-phone').value.trim(),
+        email: document.getElementById('p-email').value.trim(),
+        treatment: document.getElementById('p-treatment').value.trim(),
+        createdAt: new Date().toISOString()
+      });
+      closeModal('patient');
+      ['p-name','p-phone','p-email','p-treatment'].forEach(id => document.getElementById(id).value = '');
+      showToast('Patient enregistré ✓');
+    } catch(e) { showToast('Erreur Firebase : ' + e.message, false); }
+    btn.disabled = false;
+  };
+
+  // ─── SAVE REMINDER ─────────────────────────────────────
+  window.saveReminder = async () => {
+    const patientId = document.getElementById('r-patient').value;
+    const type = document.getElementById('r-type').value;
+    const date = document.getElementById('r-date').value;
+    const channels = [...document.querySelectorAll('.ch-btn.active')].map(b => b.dataset.ch);
+    if (!patientId || !date) { showToast('Patient et date obligatoires', false); return; }
+    if (!channels.length) { showToast('Sélectionne au moins un canal', false); return; }
+    const btn = document.getElementById('btn-save-reminder');
+    btn.disabled = true;
+    try {
+      await addDoc(collection(db, 'reminders'), {
+        patientId, type, date, channels,
+        status: 'pending',
+        createdAt: new Date().toISOString()
+      });
+      closeModal('reminder');
+      showToast('Rappel programmé ✓');
+    } catch(e) { showToast('Erreur Firebase : ' + e.message, false); }
+    btn.disabled = false;
+  };
+
+  // ─── DELETE / MARK SENT ────────────────────────────────
+  window.deletePatient = async (id) => {
+    if (!confirm('Supprimer ce patient et ses rappels ?')) return;
+    await deleteDoc(doc(db, 'patients', id));
+    const toDelete = reminders.filter(r => r.patientId === id);
+    for (const r of toDelete) await deleteDoc(doc(db, 'reminders', r.id));
+    showToast('Patient supprimé');
+  };
+
+  window.deleteReminder = async (id) => {
+    if (!confirm('Supprimer ce rappel ?')) return;
+    await deleteDoc(doc(db, 'reminders', id));
+    showToast('Rappel supprimé');
+  };
+
+  window.markSent = async (id) => {
+    const r = reminders.find(x => x.id === id);
+    const p = r ? patients.find(x => x.id === r.patientId) : null;
+    await updateDoc(doc(db, 'reminders', id), { status: 'sent' });
+    if (r && p && p.email && (r.channels||[]).includes('email')) {
+      try {
+        await emailjs.send('service_o3pygmn', 'template_5dbq2or', {
+          patient_name: p.name,
+          reminder_type: r.type,
+          reminder_date: formatDate(r.date),
+          patient_email: p.email,
+          treatment: p.treatment || ''
+        });
+        showToast('Email envoyé à ' + p.name + ' ✓');
+      } catch(e) {
+        showToast('Rappel marqué mais email échoué', false);
+      }
+    } else {
+      showToast('Marqué comme envoyé ✓');
+    }
+  };
+
+  // ─── OFFLINE DEMO (si Firebase non configuré) ──────────
+  function renderOfflineDemo() {
+    patients = [
+      {id:'1', name:'Marie Leclerc', phone:'+33 6 12 34 56 78', email:'marie@email.com', treatment:'Doliprane 1000mg'},
+      {id:'2', name:'Jacques Morin', phone:'+33 6 87 65 43 21', email:'jacques@email.com', treatment:'Metformine 500mg'},
+    ];
+    reminders = [
+      {id:'1', patientId:'1', type:'Renouvellement ordonnance', date:'2026-05-12', channels:['sms','email'], status:'pending'},
+      {id:'2', patientId:'2', type:'Fin de traitement', date:'2026-05-08', channels:['sms'], status:'sent'},
+    ];
+    renderPatients(); renderReminders(); updateStats(); populatePatientSelect();
+    showToast('Mode démo — Firebase non configuré', false);
+  }
+
+  // ─── MODAL HELPERS (exposés globalement) ───────────────
+  window.openModal = (type) => {
+    if (type === 'reminder') {
+      populatePatientSelect();
+      document.getElementById('r-date').value = new Date().toISOString().split('T')[0];
+    }
+    document.getElementById('modal-' + type).classList.add('open');
+  };
+  window.closeModal = (type) => document.getElementById('modal-' + type).classList.remove('open');
+  window.toggleCh = (btn) => btn.classList.toggle('active');
+
+  document.querySelectorAll('.overlay').forEach(o =>
+    o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); })
+  );
+</script>
+</body>
+</html>
